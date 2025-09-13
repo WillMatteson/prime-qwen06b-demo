@@ -1,0 +1,61 @@
+# Qwen3-0.6B Orchestrator Configuration
+# Production orchestrator settings for Qwen3-0.6B
+
+[environment]
+# TODO: Set your Prime Intellect environment ID here
+# Example: id = "your-username/your-environment"
+id = "${env:PRIME_ENVIRONMENT_ID:reverse_text}"
+max_workers = 2
+timeout_seconds = 60
+# For production: use Prime Intellect environments
+# Available environments: check with `prime env list`
+
+[inference]
+# Connect to Qwen3-0.6B inference server
+endpoint = "http://localhost:8000"
+timeout_seconds = 30
+max_retries = 3
+model_name = "qwen3-0.6b"
+
+[policy]
+# Policy execution settings optimized for Qwen3
+max_actions_per_episode = 32
+action_timeout_seconds = 10
+# Qwen3 thinking mode support
+thinking_mode = "preserve"  # preserve, strip, or auto
+
+[experience]
+# Experience collection for RL training
+buffer_size = 1000
+batch_size = 32
+save_interval = 100
+output_dir = "./qwen06b_orch_output"
+experience_format = "jsonl"
+
+[rewards]
+# Reward computation settings
+normalize_rewards = true
+reward_scale = 1.0
+use_advantage_normalization = true
+
+[prime_intellect]
+# Prime Intellect specific settings
+api_key = "${env:PRIME_API_KEY:}"
+# TODO: Configure your specific environment
+# environment_owner = "your-username"
+# environment_name = "your-environment"
+
+[logging]
+# Production logging configuration
+level = "INFO"
+console_output = true
+file_output = true
+output_file = "./logs/qwen06b_orchestrator.log"
+log_experiences = true
+log_rewards = true
+
+[hardware]
+# Resource allocation for Qwen3-0.6B
+max_memory_gb = 8
+max_cpu_cores = 4
+gpu_memory_fraction = 0.8

@@ -1,0 +1,86 @@
+#!/bin/bash
+# Bootstrap script to install uv and prime-cli if missing
+set -euo pipefail
+
+echo "🚀 Bootstrapping prime-qwen06b-demo development environment..."
+
+# Check if uv is installed
+if ! command -v uv &> /dev/null; then
+    echo "📦 Installing uv (Python package manager)..."
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        # macOS
+        if command -v brew &> /dev/null; then
+            brew install uv
+        else
+            curl -LsSf https://astral.sh/uv/install.sh | sh
+        fi
+    elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+        # Linux
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+    else
+        echo "❌ Unsupported OS: $OSTYPE"
+        echo "Please install uv manually: https://docs.astral.sh/uv/getting-started/installation/"
+        exit 1
+    fi
+    
+    # Reload shell to pick up uv
+    export PATH="$HOME/.cargo/bin:$PATH"
+    echo "✅ uv installed successfully"
+else
+    echo "✅ uv is already installed ($(uv --version))"
+fi
+
+# Check Python version
+echo "🐍 Checking Python version..."
+if command -v python3.12 &> /dev/null; then
+    echo "✅ Python 3.12 found: $(python3.12 --version)"
+elif command -v python3 &> /dev/null; then
+    PYTHON_VERSION=$(python3 --version | cut -d' ' -f2)
+    if [[ "$PYTHON_VERSION" == "3.12"* ]]; then
+        echo "✅ Python 3.12 found: $(python3 --version)"
+    else
+        echo "⚠️  Python 3.12 not found. Current version: $PYTHON_VERSION"
+        echo "This project requires Python 3.12. Please install it first."
+        exit 1
+    fi
+else
+    echo "❌ Python 3 not found. Please install Python 3.12"
+    exit 1
+fi
+
+# Install project dependencies
+echo "📦 Installing project dependencies with uv..."
+uv sync
+
+# Check if prime-cli is available
+echo "🧠 Checking Prime Intellect CLI..."
+if uv run prime --help &> /dev/null; then
+    echo "✅ Prime Intellect CLI is available"
+else
+    echo "⚠️  Prime Intellect CLI not found in dependencies"
+    echo "This might be expected if prime-intellect-cli is not yet available on PyPI"
+    echo "Please install it manually if needed"
+fi
+
+# Install pre-commit hooks if available
+if command -v pre-commit &> /dev/null || uv run pre-commit --version &> /dev/null; then
+    echo "🔧 Installing pre-commit hooks..."
+    uv run pre-commit install
+    echo "✅ Pre-commit hooks installed"
+else
+    echo "⚠️  Pre-commit not available, skipping hook installation"
+fi
+
+echo ""
+echo "🎉 Bootstrap completed successfully!"
+echo ""
+echo "Next steps:"
+echo "1. Copy .env.example to .env and configure your tokens:"
+echo "   cp .env.example .env"
+echo "2. Set up Prime Intellect authentication:"
+echo "   ./bin/prime-login"
+echo "3. Set up Hugging Face authentication (optional):"
+echo "   ./bin/hf-login"
+echo "4. Run the debug configs to test everything works:"
+echo "   make debug-sft"
+echo ""

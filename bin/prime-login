@@ -1,0 +1,62 @@
+#!/bin/bash
+# Prime Intellect login wrapper script
+set -euo pipefail
+
+echo "🧠 Prime Intellect Authentication Setup"
+echo ""
+
+# Check if prime-cli is available
+if ! uv run prime --help &> /dev/null; then
+    echo "❌ Prime Intellect CLI not found"
+    echo "Please ensure prime-intellect-cli is installed:"
+    echo "  uv add prime-intellect-cli"
+    echo "Or run the bootstrap script first:"
+    echo "  ./bin/bootstrap"
+    exit 1
+fi
+
+# Check if already logged in
+if uv run prime auth status &> /dev/null; then
+    echo "✅ Already authenticated with Prime Intellect"
+    echo ""
+    echo "Current status:"
+    uv run prime auth status
+    echo ""
+    echo "To re-authenticate, run: uv run prime auth logout && ./bin/prime-login"
+    exit 0
+fi
+
+echo "🔑 Starting Prime Intellect authentication..."
+echo ""
+echo "This will open your browser to authenticate with Prime Intellect."
+echo "If you don't have an account, you can sign up at: https://www.primeintellect.ai/"
+echo ""
+
+# Run the prime login command
+if uv run prime login; then
+    echo ""
+    echo "✅ Successfully authenticated with Prime Intellect!"
+    echo ""
+    echo "You can now:"
+    echo "1. List available environments: uv run prime env list"
+    echo "2. Check your quota: uv run prime quota"
+    echo "3. Run the demo configs: make debug-sft"
+else
+    echo ""
+    echo "❌ Authentication failed"
+    echo ""
+    echo "Troubleshooting:"
+    echo "- Ensure you have a Prime Intellect account"
+    echo "- Check your internet connection"
+    echo "- Try running manually: uv run prime login"
+    echo ""
+    echo "For support, visit: https://docs.primeintellect.ai/"
+    exit 1
+fi
+
+echo ""
+echo "💡 Next steps:"
+echo "1. Set your PRIME_API_KEY in .env (if using API key authentication)"
+echo "2. Choose an environment ID and set PRIME_ENVIRONMENT_ID in .env"
+echo "3. Test with: make debug-rl-all"
+echo ""

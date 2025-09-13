@@ -1,0 +1,38 @@
+# Debug Orchestrator Configuration
+# Minimal orchestrator settings for testing RL environments
+
+[environment]
+# Simple debug environment
+id = "reverse_text"
+max_workers = 1
+timeout_seconds = 30
+
+[inference]
+# Connect to local debug inference server
+endpoint = "http://localhost:8000"
+timeout_seconds = 10
+max_retries = 3
+
+[policy]
+# Policy execution settings
+max_actions_per_episode = 16
+action_timeout_seconds = 5
+
+[experience]
+# Experience collection settings
+buffer_size = 100
+batch_size = 10
+save_interval = 20
+output_dir = "./debug_orch_output"
+
+[logging]
+# Local logging configuration
+level = "INFO"
+console_output = true
+file_output = true
+output_file = "./logs/orchestrator_debug.log"
+
+[hardware]
+# Resource limits for debugging
+max_memory_gb = 4
+max_cpu_cores = 2

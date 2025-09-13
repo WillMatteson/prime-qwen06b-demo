@@ -1,0 +1,34 @@
+# Debug Inference Configuration
+# Minimal inference backend settings for testing
+
+[model]
+# Small model for quick debugging
+name_or_path = "microsoft/DialoGPT-small"
+trust_remote_code = false
+device_map = "auto"
+
+[generation]
+# Conservative generation settings for debugging
+max_new_tokens = 64
+temperature = 0.7
+top_p = 0.9
+do_sample = true
+pad_token_id = 50256
+
+[server]
+# Local inference server settings
+host = "0.0.0.0"
+port = 8000
+max_concurrent_requests = 2
+
+[hardware]
+# Debug-friendly hardware settings
+torch_dtype = "float16"
+low_cpu_mem_usage = true
+use_cache = true
+
+[logging]
+# Simple logging configuration
+level = "INFO"
+format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+output_file = "./logs/inference_debug.log"

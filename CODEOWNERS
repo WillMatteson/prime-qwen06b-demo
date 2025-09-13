@@ -1,0 +1,22 @@
+# CODEOWNERS file for prime-qwen06b-demo
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global ownership - replace with your GitHub handle
+* @your-handle
+
+# Configuration files
+configs/ @your-handle
+*.toml @your-handle
+.github/ @your-handle
+
+# Core Python code
+src/ @your-handle
+tests/ @your-handle
+
+# Scripts and automation
+bin/ @your-handle
+Makefile @your-handle
+
+# Documentation
+README.md @your-handle
+*.md @your-handle

@@ -1,0 +1,111 @@
+name: Bug Report
+description: Report a bug in prime-qwen06b-demo
+title: "[Bug]: "
+labels: ["bug", "triage"]
+assignees:
+  - your-username
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to fill out this bug report! Please provide as much detail as possible.
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Pre-submission checklist
+      description: Please check the following before submitting your bug report
+      options:
+        - label: I have searched existing issues for similar problems
+          required: true
+        - label: I have tried running `./bin/bootstrap` to ensure dependencies are up to date
+          required: true
+        - label: I have checked that my environment meets the requirements (Python 3.12+)
+          required: true
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear and concise description of what the bug is
+      placeholder: Tell us what you see!
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+      description: A clear and concise description of what you expected to happen
+      placeholder: Tell us what you expected!
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Go to '...'
+        2. Click on '....'
+        3. Scroll down to '....'
+        4. See error
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      description: Which component is affected?
+      options:
+        - Debug configurations
+        - Qwen06b configurations
+        - Environment setup (bin scripts)
+        - Python demo package
+        - Testing framework
+        - CI/CD
+        - Documentation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Please provide information about your environment
+      placeholder: |
+        - OS: [e.g. macOS 13.0, Ubuntu 22.04]
+        - Python version: [e.g. 3.12.0]
+        - uv version: [e.g. 0.1.0]
+        - Output of `uv run python -m demo.checks` (if relevant)
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Please copy and paste any relevant log output
+      render: shell
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Configuration files
+      description: If relevant, please share the configuration files you're using
+      render: toml
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Add any other context about the problem here
+      placeholder: |
+        - Screenshots (if applicable)
+        - Links to related issues
+        - Possible solutions you've considered

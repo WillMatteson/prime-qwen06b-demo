@@ -1,0 +1,52 @@
+# Qwen3-0.6B Inference Configuration
+# Production-like settings for Qwen3-0.6B model
+
+[model]
+# Use environment variable with fallback to Qwen3-0.6B
+name_or_path = "${env:HF_MODEL_ID:Qwen/Qwen3-0.6B}"
+trust_remote_code = true
+device_map = "auto"
+torch_dtype = "float16"
+
+[tokenizer]
+name_or_path = "${env:HF_MODEL_ID:Qwen/Qwen3-0.6B}"
+trust_remote_code = true
+padding_side = "left"
+
+[generation]
+# Qwen3-optimized generation settings
+max_new_tokens = 512
+temperature = 0.7
+top_p = 0.9
+top_k = 50
+do_sample = true
+repetition_penalty = 1.1
+# Qwen3 specific: preserve thinking tokens if present
+# Note: For RL with <think>...</think>, ensure pipeline doesn't strip thinking content
+preserve_thinking_tokens = true
+
+[server]
+# Local inference server settings
+host = "0.0.0.0"
+port = 8000
+max_concurrent_requests = 4
+timeout_seconds = 30
+
+[hardware]
+# Optimized for Qwen3-0.6B
+torch_dtype = "float16"
+low_cpu_mem_usage = true
+use_cache = true
+max_memory_per_gpu = "4GB"
+
+[auth]
+# Hugging Face authentication
+hf_token = "${env:HF_TOKEN:}"
+use_auth_token = true
+
+[logging]
+# Enhanced logging for production use
+level = "INFO"
+format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+output_file = "./logs/qwen06b_inference.log"
+log_generations = true

@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    
+    - name: Install uv
+      uses: astral-sh/setup-uv@v2
+      with:
+        version: "latest"
+    
+    - name: Cache uv dependencies
+      uses: actions/cache@v3
+      with:
+        path: ~/.cache/uv
+        key: ${{ runner.os }}-uv-${{ hashFiles('**/pyproject.toml') }}
+        restore-keys: |
+          ${{ runner.os }}-uv-
+    
+    - name: Install dependencies
+      run: |
+        uv sync --all-extras
+    
+    - name: Run ruff (linting)
+      run: |
+        uv run ruff check .
+    
+    - name: Run black (formatting check)
+      run: |
+        uv run black --check .
+    
+    - name: Run pyright (type checking)
+      run: |
+        uv run pyright
+    
+    - name: Run pytest (tests)
+      run: |
+        uv run pytest -v
+    
+    - name: Test environment checks
+      run: |
+        uv run python -m demo.checks
+      continue-on-error: true  # Some checks may fail in CI (e.g., flash-attn, prime-cli)
+    
+    - name: Test configuration parsing
+      run: |
+        uv run python -c "
+        import tomli
+        from pathlib import Path
+        configs_dir = Path('configs')
+        for config_file in configs_dir.rglob('*.toml'):
+            print(f'Parsing {config_file}...')
+            with open(config_file, 'rb') as f:
+                tomli.load(f)
+        print('All configs parsed successfully!')
+        "
+    
+    - name: Test bin scripts syntax
+      run: |
+        for script in bin/*; do
+          if [ -f "$script" ]; then
+            echo "Checking syntax of $script..."
+            bash -n "$script"
+          fi
+        done
+
+  # Security scan
+  security:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Run Trivy vulnerability scanner
+      uses: aquasecurity/trivy-action@master
+      with:
+        scan-type: 'fs'
+        scan-ref: '.'
+        format: 'sarif'
+        output: 'trivy-results.sarif'
+    
+    - name: Upload Trivy scan results to GitHub Security tab
+      uses: github/codeql-action/upload-sarif@v2
+      if: always()
+      with:
+        sarif_file: 'trivy-results.sarif'

@@ -1,0 +1,43 @@
+# Debug Training Configuration
+# Minimal RL training settings for debugging
+
+[model]
+# Small model for quick debugging
+name_or_path = "microsoft/DialoGPT-small"
+trust_remote_code = false
+
+[environment]
+# Simple environment for debugging RL training
+id = "reverse_text"
+max_episode_length = 32
+
+[training]
+# Fast, minimal training settings
+num_episodes = 10
+batch_size = 2
+learning_rate = 1e-4
+discount_factor = 0.99
+entropy_coeff = 0.01
+value_loss_coeff = 0.5
+max_grad_norm = 0.5
+
+[policy]
+# Policy network settings
+hidden_size = 256
+num_layers = 2
+
+[value]
+# Value network settings
+hidden_size = 256
+num_layers = 2
+
+[logging]
+# Local logging only - no external trackers
+log_interval = 5
+save_interval = 10
+output_dir = "./debug_train_output"
+
+[hardware]
+# Debug-friendly settings
+device = "auto"
+fp16 = true

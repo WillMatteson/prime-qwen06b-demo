@@ -1,0 +1,110 @@
+#!/bin/bash
+# Hugging Face authentication helper script
+set -euo pipefail
+
+echo "🤗 Hugging Face Authentication Setup"
+echo ""
+
+# Check if huggingface_hub is available
+if ! uv run python -c "import huggingface_hub" &> /dev/null; then
+    echo "❌ Hugging Face Hub not found"
+    echo "Installing huggingface_hub..."
+    uv add huggingface_hub
+fi
+
+# Check if already logged in
+if uv run python -c "from huggingface_hub import HfApi; HfApi().whoami()" &> /dev/null; then
+    echo "✅ Already authenticated with Hugging Face"
+    echo ""
+    USER_INFO=$(uv run python -c "from huggingface_hub import HfApi; print(HfApi().whoami()['name'])" 2>/dev/null || echo "Unknown")
+    echo "Logged in as: $USER_INFO"
+    echo ""
+    echo "To re-authenticate, run: uv run huggingface-cli logout && ./bin/hf-login"
+    exit 0
+fi
+
+echo "🔑 Setting up Hugging Face authentication..."
+echo ""
+echo "You have two options:"
+echo ""
+echo "1. 🌐 Interactive login (recommended)"
+echo "   This will open your browser to authenticate"
+echo ""
+echo "2. 🗝️  Token-based login"
+echo "   You'll need to provide your access token manually"
+echo ""
+
+read -p "Choose method (1 for interactive, 2 for token): " choice
+
+case $choice in
+    1)
+        echo ""
+        echo "🌐 Starting interactive login..."
+        echo "This will open your browser to authenticate with Hugging Face."
+        echo ""
+        if uv run huggingface-cli login; then
+            echo ""
+            echo "✅ Successfully authenticated with Hugging Face!"
+        else
+            echo ""
+            echo "❌ Interactive login failed"
+            echo "Trying token-based login as fallback..."
+            choice=2
+        fi
+        ;;
+    2)
+        echo ""
+        echo "🗝️  Token-based authentication"
+        echo ""
+        echo "To get your access token:"
+        echo "1. Go to: https://huggingface.co/settings/tokens"
+        echo "2. Create a new token or copy an existing one"
+        echo "3. Make sure it has 'Read' permissions (or 'Write' if you plan to upload)"
+        echo ""
+        
+        read -s -p "Enter your Hugging Face access token: " token
+        echo ""
+        
+        if [ -z "$token" ]; then
+            echo "❌ No token provided"
+            exit 1
+        fi
+        
+        # Set the token using huggingface-cli
+        if echo "$token" | uv run huggingface-cli login --token stdin; then
+            echo ""
+            echo "✅ Successfully authenticated with Hugging Face!"
+        else
+            echo ""
+            echo "❌ Token authentication failed"
+            echo "Please check your token and try again"
+            exit 1
+        fi
+        ;;
+    *)
+        echo ""
+        echo "❌ Invalid choice. Please run the script again and choose 1 or 2."
+        exit 1
+        ;;
+esac
+
+# Verify authentication worked
+if uv run python -c "from huggingface_hub import HfApi; HfApi().whoami()" &> /dev/null; then
+    echo ""
+    USER_INFO=$(uv run python -c "from huggingface_hub import HfApi; print(HfApi().whoami()['name'])" 2>/dev/null || echo "Unknown")
+    echo "🎉 Authentication successful! Logged in as: $USER_INFO"
+    echo ""
+    echo "💡 Next steps:"
+    echo "1. Your HF_TOKEN is now cached locally"
+    echo "2. You can now download Qwen3-0.6B and other models"
+    echo "3. Test with: make qwen-infer"
+    echo ""
+    echo "Note: If you prefer to use environment variables, you can:"
+    echo "1. Get your token with: uv run huggingface-cli whoami -t"
+    echo "2. Add it to your .env file as HF_TOKEN=your_token_here"
+else
+    echo ""
+    echo "❌ Authentication verification failed"
+    echo "Please try running the script again or authenticate manually:"
+    echo "  uv run huggingface-cli login"
+fi

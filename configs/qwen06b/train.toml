@@ -1,0 +1,79 @@
+# Qwen3-0.6B Training Configuration
+# RL training settings optimized for Qwen3-0.6B
+# This extends the debug configuration with Qwen-specific overrides
+
+[model]
+# Qwen3-0.6B model configuration
+name_or_path = "${env:HF_MODEL_ID:Qwen/Qwen3-0.6B}"
+trust_remote_code = true
+torch_dtype = "float16"
+
+[tokenizer]
+name_or_path = "${env:HF_MODEL_ID:Qwen/Qwen3-0.6B}"
+trust_remote_code = true
+padding_side = "left"
+
+[environment]
+# TODO: Set your Prime Intellect environment ID
+# This is primarily wiring-only - the actual environment logic
+# is handled by the orchestrator and Prime Intellect platform
+id = "${env:PRIME_ENVIRONMENT_ID:reverse_text}"
+max_episode_length = 128
+
+[training]
+# RL training hyperparameters for Qwen3-0.6B
+num_episodes = 1000
+batch_size = 8
+learning_rate = 5e-6
+discount_factor = 0.99
+entropy_coeff = 0.01
+value_loss_coeff = 0.5
+max_grad_norm = 1.0
+gradient_accumulation_steps = 4
+
+[policy]
+# Policy network configuration
+hidden_size = 512
+num_layers = 4
+# Qwen3 specific: handle thinking tokens properly
+preserve_thinking_tokens = true
+
+[value]
+# Value network configuration
+hidden_size = 512
+num_layers = 4
+
+[optimizer]
+# Optimizer settings
+type = "adamw"
+weight_decay = 0.01
+beta1 = 0.9
+beta2 = 0.999
+eps = 1e-8
+
+[scheduler]
+# Learning rate scheduler
+type = "cosine"
+warmup_steps = 100
+total_steps = 10000
+
+[logging]
+# Enhanced logging for training
+log_interval = 10
+save_interval = 100
+eval_interval = 200
+output_dir = "./qwen06b_train_output"
+log_rewards = true
+log_policy_stats = true
+log_value_stats = true
+
+[hardware]
+# Hardware configuration for Qwen3-0.6B
+device = "auto"
+fp16 = true
+gradient_checkpointing = true
+dataloader_num_workers = 2
+
+[auth]
+# Hugging Face authentication
+hf_token = "${env:HF_TOKEN:}"
